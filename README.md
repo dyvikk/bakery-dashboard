@@ -1,26 +1,37 @@
-# Bakery Sales Dashboard (Made-Up Sample Data)
+# Bakery Sales Dashboard
 
-A single-page, mobile-friendly bakery sales dashboard built with plain HTML, CSS, vanilla JavaScript, and [Chart.js](https://www.chartjs.org/). Ready to host directly on GitHub Pages with no build step.
+An interactive portfolio demo showing how point-of-sale exports can become practical sales insights for a bakery or café. The dashboard highlights product mix, order value, busy periods, and sales channel performance.
 
-> **Note:** All sales data in `bakery_sample_sales_made_up.csv` is **made up** (synthetic sample data for demonstration purposes only).
+**Live demo:** https://dyvikk.github.io/bakery-dashboard/
 
-## What It Shows
+**Portfolio inquiries:** [dyvikashokkumar@gmail.com](mailto:dyvikashokkumar@gmail.com)
 
-All KPIs, charts, and finding figures are calculated dynamically at runtime from `bakery_sample_sales_made_up.csv` with no hardcoded numbers:
+> **Sample data:** Every transaction and result in this project is synthetic. It does not represent a real bakery or client.
 
-- **KPI cards:** Total sales (INR), distinct orders (`order_id`), and average order value (AOV)
-- **Best-selling items by sales:** Horizontal bar chart sorted descending
-- **Sales by weekday:** Monday to Sunday
-- **Sales by hour:** Hourly revenue trend
-- **Dine-in vs Delivery:** Donut chart with revenue, share, distinct orders, and channel AOV
-- **Key findings & recommended actions:** Three dynamically calculated takeaways below the charts
+## What the dashboard shows
 
-## Running Locally
+- **Key metrics:** Total sales, distinct orders, and average order value
+- **Product performance:** Revenue by item, with units available in chart tooltips
+- **Demand patterns:** Sales and order counts by weekday and hour
+- **Channel mix:** Dine-in and delivery revenue, share, order count, and average order value
+- **Generated takeaways:** Menu, timing, and channel observations calculated from the loaded CSV
 
-Because the dashboard loads the CSV using `fetch()`, open it through a local web server rather than double-clicking `index.html` (`file://`):
+The page calculates its figures in the browser from `bakery_sample_sales_made_up.csv`. It uses plain HTML, CSS, JavaScript, and Chart.js, so there is no build step or server-side data processing.
+
+## Run locally
+
+Serve the project folder over HTTP because browsers block CSV `fetch()` requests from a `file://` page.
 
 ```bash
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
+Open http://localhost:8000 in your browser.
+
+## Data format
+
+The sample CSV contains one row per item on an order, with these columns:
+
+`order_id`, `date`, `day`, `hour`, `channel`, `item`, `category`, `quantity`, `unit_price_inr`, `sales_inr`
+
+To adapt the demo for a real business, map its POS export to the same fields and confirm its currency and channel labels before using the results. Do not treat this synthetic dataset as actual business performance.

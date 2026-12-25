@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bakery Sales Dashboard — Made-Up Sample Data</title>
+  <title>Bakery Sales Dashboard | Portfolio Demo</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -110,6 +110,73 @@
       margin: 0;
       color: var(--ink-muted);
       font-size: 0.95rem;
+      max-width: 760px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid var(--espresso);
+      border-radius: 9px;
+      background: var(--espresso);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 140ms ease, transform 140ms ease;
+    }
+
+    .source-link:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .source-link:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--espresso);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .contact-link:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .contact-link:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .hero-note {
+      color: var(--ink-muted);
+      font-size: 0.82rem;
     }
 
     .status-banner {
@@ -430,10 +497,16 @@
   <div class="container">
     <header class="dashboard-header">
       <div class="badge-row">
-        <span class="sample-badge">Made-Up Sample Data</span>
+        <span class="sample-badge">Portfolio demo · synthetic data</span>
         <span class="meta-pill" id="meta-period">Loading period…</span>
       </div>
-      <h1>Bakery Sales Dashboard — Made-Up Sample Data</h1>
+      <h1>Bakery sales, easier to act on.</h1>
+      <p class="subtitle">See which products sell, when customers come in, and how order value differs across channels—all in one clear view.</p>
+      <div class="hero-actions">
+        <a class="source-link" href="https://github.com/dyvikk/bakery-dashboard" target="_blank" rel="noopener noreferrer">View project source</a>
+        <a class="contact-link" href="mailto:dyvikashokkumar@gmail.com?subject=Bakery%20sales%20dashboard%20inquiry">Discuss a dashboard</a>
+        <span class="hero-note">Demo figures are fictional; no real bakery data is shown.</span>
+      </div>
       <p class="subtitle" id="meta-subtitle">Loading transaction data from CSV…</p>
     </header>
 
@@ -513,7 +586,7 @@
     </main>
 
     <footer>
-      Illustrative portfolio dashboard powered by synthetic, made-up sample data loaded from <code>bakery_sample_sales_made_up.csv</code>.
+      Portfolio project · All figures are synthetic and loaded from <code>bakery_sample_sales_made_up.csv</code>.
     </footer>
   </div>
 
@@ -1195,10 +1268,11 @@
           const delAov = del.orders.size > 0 ? del.sales / del.orders.size : 0;
           const otherAov = other.orders.size > 0 ? other.sales / other.orders.size : 0;
           const aovDiff = Math.abs(delAov - otherAov);
+          const higherAovChannel = delAov >= otherAov ? del.name : other.name;
 
           cards.push({
             label: "Finding 3 · Channel Mix",
-            title: del.name + " is " + decFmt.format(delShare) + "% of sales; order values are about equal across channels",
+            title: del.name + " is " + decFmt.format(delShare) + "% of sales; " + higherAovChannel + " has the higher average order value",
             text:
               del.name + " accounts for " + decFmt.format(delShare) + "% of sales (" + inrWhole.format(del.sales) + ", " +
               intFmt.format(del.orders.size) + " orders, AOV " + inrExact.format(delAov) + ") compared with " +
