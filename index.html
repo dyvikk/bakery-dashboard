@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bakery Sales Dashboard — Made-Up Sample Data</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --surface: #ffffff;
+      --surface-warm: #f4ede3;
+      --border: #e6dccf;
+      --ink: #2c211a;
+      --ink-muted: #6c5b4f;
+      --accent: #c26d2d;
+      --accent-dark: #9c531e;
+      --accent-soft: #f6e6d6;
+      --secondary: #4e7362;
+      --secondary-soft: #e3eee8;
+      --espresso: #4a3222;
+      --grid: #efe7dc;
+      --error-bg: #fdf1ef;
+      --error-border: #e6b8b0;
+      --error-ink: #7a261c;
+      --shadow: 0 1px 2px rgba(44, 33, 26, 0.04), 0 6px 20px rgba(44, 33, 26, 0.05);
+      --radius: 14px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    header.dashboard-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sample-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid #e7c9aa;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .sample-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-warm);
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.5rem, 3.8vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--espresso);
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+    }
+
+    .status-banner {
+      display: none;
+      margin-bottom: 20px;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--error-border);
+      background: var(--error-bg);
+      color: var(--error-ink);
+      font-size: 0.94rem;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    .status-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1rem;
+    }
+
+    .status-banner code {
+      background: rgba(122, 38, 28, 0.08);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--accent);
+    }
+
+    .kpi-card.secondary::before {
+      background: var(--secondary);
+    }
+
+    .kpi-card.espresso::before {
+      background: var(--espresso);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .kpi-value {
+      font-size: clamp(1.6rem, 4.2vw, 2.05rem);
+      font-weight: 800;
+      color: var(--espresso);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .chart-header {
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      margin: 0 0 2px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--espresso);
+    }
+
+    .chart-desc {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 290px;
+    }
+
+    .chart-wrap.tall {
+      height: 320px;
+    }
+
+    .chart-wrap.donut {
+      height: 230px;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    .channel-legend {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .channel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-warm);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .channel-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--espresso);
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .channel-metrics {
+      text-align: right;
+      color: var(--ink);
+    }
+
+    .channel-metrics strong {
+      display: block;
+      font-size: 0.92rem;
+    }
+
+    .channel-metrics span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .findings-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .findings-header {
+      margin-bottom: 16px;
+    }
+
+    .findings-header h2 {
+      margin: 0 0 4px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.2rem, 2.8vw, 1.45rem);
+      color: var(--espresso);
+    }
+
+    .findings-header p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .findings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .finding-card {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .finding-num {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--espresso);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .finding-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--espresso);
+    }
+
+    .finding-text {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .finding-action {
+      margin: 0;
+      padding-top: 8px;
+      border-top: 1px dashed #d8cbb9;
+      font-size: 0.86rem;
+      color: var(--espresso);
+    }
+
+    .finding-action strong {
+      color: var(--accent-dark);
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .loading-placeholder {
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 28px 24px 48px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .channel-legend {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 900px) {
+      .charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .findings-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .chart-wrap {
+        height: 300px;
+      }
+
+      .chart-wrap.tall {
+        height: 340px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="dashboard-header">
+      <div class="badge-row">
+        <span class="sample-badge">Made-Up Sample Data</span>
+        <span class="meta-pill" id="meta-period">Loading period…</span>
+      </div>
+      <h1>Bakery Sales Dashboard — Made-Up Sample Data</h1>
+      <p class="subtitle" id="meta-subtitle">Loading transaction data from CSV…</p>
+    </header>
+
+    <div class="status-banner" id="error-banner" role="alert"></div>
+
+    <main id="dashboard-content">
+      <section class="kpi-grid" aria-label="Key Performance Indicators">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Sales</span>
+          <div class="kpi-value" id="kpi-sales">—</div>
+          <span class="kpi-sub" id="kpi-sales-sub">Calculating…</span>
+        </div>
+        <div class="kpi-card secondary">
+          <span class="kpi-label">Distinct Orders</span>
+          <div class="kpi-value" id="kpi-orders">—</div>
+          <span class="kpi-sub" id="kpi-orders-sub">Calculating…</span>
+        </div>
+        <div class="kpi-card espresso">
+          <span class="kpi-label">Average Order Value</span>
+          <div class="kpi-value" id="kpi-aov">—</div>
+          <span class="kpi-sub" id="kpi-aov-sub">Calculating…</span>
+        </div>
+      </section>
+
+      <section class="charts-grid" aria-label="Sales Charts">
+        <article class="chart-card">
+          <div class="chart-header">
+            <h2 class="chart-title">Best-Selling Items by Sales</h2>
+            <p class="chart-desc">Ranked highest to lowest revenue; hover or tap bars for units sold</p>
+          </div>
+          <div class="chart-wrap tall">
+            <canvas id="itemsChart" aria-label="Best-selling items by sales horizontal bar chart"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-header">
+            <h2 class="chart-title">Sales by Weekday</h2>
+            <p class="chart-desc">Ordered Monday to Sunday; hover or tap bars for distinct orders</p>
+          </div>
+          <div class="chart-wrap tall">
+            <canvas id="weekdayChart" aria-label="Sales by weekday vertical bar chart"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-header">
+            <h2 class="chart-title">Sales by Hour</h2>
+            <p class="chart-desc">Hourly revenue across operating hours; hover or tap points for distinct orders</p>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="hourlyChart" aria-label="Sales by hour line chart"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-header">
+            <h2 class="chart-title">Dine-in vs Delivery</h2>
+            <p class="chart-desc">Share of total sales, revenue, and distinct orders by channel</p>
+          </div>
+          <div class="chart-wrap donut">
+            <canvas id="channelChart" aria-label="Dine-in vs Delivery doughnut chart"></canvas>
+          </div>
+          <div class="channel-legend" id="channel-legend"></div>
+        </article>
+      </section>
+
+      <section class="findings-section" aria-label="Key Findings and Recommended Actions">
+        <div class="findings-header">
+          <h2>Key Findings &amp; Recommended Actions</h2>
+          <p>Computed dynamically from the loaded CSV dataset.</p>
+        </div>
+        <div class="findings-grid" id="findings-grid">
+          <p class="loading-placeholder">Waiting for CSV data…</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Illustrative portfolio dashboard powered by synthetic, made-up sample data loaded from <code>bakery_sample_sales_made_up.csv</code>.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const CSV_PATH = "./bakery_sample_sales_made_up.csv";
+
+      const inrWhole = new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 0
+      });
+
+      const inrExact = new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const intFmt = new Intl.NumberFormat("en-IN", {
+        maximumFractionDigits: 0
+      });
+
+      const decFmt = new Intl.NumberFormat("en-IN", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      });
+
+      const dec2Fmt = new Intl.NumberFormat("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const COLORS = {
+        accent: "#c26d2d",
+        accentSoft: "rgba(194, 109, 45, 0.16)",
+        secondary: "#4e7362",
+        espresso: "#4a3222",
+        grid: "#efe7dc",
+        muted: "#6c5b4f",
+        barRamp: [
+          "#8c471b",
+          "#a45622",
+          "#bc682b",
+          "#c97a3d",
+          "#d38e53",
+          "#dca36d",
+          "#e3b689",
+          "#e9c8a6"
+        ]
+      };
+
+      const chartInstances = [];
+
+      function showError(title, bodyHtml) {
+        const banner = document.getElementById("error-banner");
+        banner.innerHTML = "<strong>" + escapeHtml(title) + "</strong>" + bodyHtml;
+        banner.classList.add("visible");
+        document.getElementById("meta-period").textContent = "Data unavailable";
+        document.getElementById("meta-subtitle").textContent = "Unable to load CSV dataset.";
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /**
+       * RFC 4180 compliant CSV parser handling quoted fields, escaped quotes,
+       * embedded commas, and CRLF / LF / CR line endings.
+       */
+      function parseCsv(text) {
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+
+          if (inQuotes) {
+            if (ch === "\"") {
+              if (text[i + 1] === "\"") {
+                field += "\"";
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              field += ch;
+            }
+          } else if (ch === "\"") {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field);
+            field = "";
+          } else if (ch === "\r" || ch === "\n") {
+            if (ch === "\r" && text[i + 1] === "\n") {
+              i++;
+            }
+            row.push(field);
+            if (row.length > 1 || row[0].trim() !== "") {
+              rows.push(row);
+            }
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+
+        row.push(field);
+        if (row.length > 1 || row[0].trim() !== "") {
+          rows.push(row);
+        }
+
+        if (rows.length < 2) {
+          throw new Error("CSV contains no data rows.");
+        }
+
+        const headers = rows[0].map((h) => h.replace(/^\uFEFF/, "").trim());
+        const records = [];
+
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r];
+          if (cols.length === 1 && cols[0].trim() === "") {
+            continue;
+          }
+          const obj = {};
+          for (let c = 0; c < headers.length; c++) {
+            obj[headers[c]] = (cols[c] ?? "").trim();
+          }
+          records.push(obj);
+        }
+
+        return records;
+      }
+
+      function formatHour(hourNum) {
+        const normalized = ((hourNum % 24) + 24) % 24;
+        const suffix = normalized >= 12 ? "PM" : "AM";
+        const display = normalized % 12 === 0 ? 12 : normalized % 12;
+        return display + " " + suffix;
+      }
+
+      function formatHourWindow(startHour, endHour) {
+        const sNorm = ((startHour % 24) + 24) % 24;
+        const eNorm = ((endHour % 24) + 24) % 24;
+        const sSuffix = sNorm >= 12 ? "PM" : "AM";
+        const eSuffix = eNorm >= 12 ? "PM" : "AM";
+        const sDisp = sNorm % 12 === 0 ? 12 : sNorm % 12;
+        const eDisp = eNorm % 12 === 0 ? 12 : eNorm % 12;
+        return sSuffix === eSuffix
+          ? sDisp + ":00–" + eDisp + ":59 " + eSuffix
+          : sDisp + ":00 " + sSuffix + "–" + eDisp + ":59 " + eSuffix;
+      }
+
+      function stripDayPrefix(dayLabel) {
+        return String(dayLabel).replace(/^\d+\s*/, "").trim();
+      }
+
+      function extractDayOrder(dayLabel) {
+        const match = String(dayLabel).match(/^(\d+)/);
+        return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+      }
+
+      function expandDayName(shortName) {
+        const map = {
+          mon: "Monday",
+          tue: "Tuesday",
+          wed: "Wednesday",
+          thu: "Thursday",
+          fri: "Friday",
+          sat: "Saturday",
+          sun: "Sunday"
+        };
+        const key = String(shortName).slice(0, 3).toLowerCase();
+        return map[key] || shortName;
+      }
+
+      function formatInrCompact(value) {
+        if (value >= 100000) {
+          return "₹" + decFmt.format(value / 100000) + "L";
+        }
+        if (value >= 1000) {
+          return "₹" + intFmt.format(Math.round(value / 1000)) + "k";
+        }
+        return inrWhole.format(value);
+      }
+
+      function formatDateReadable(isoDate) {
+        const parts = String(isoDate).split("-").map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) {
+          return isoDate;
+        }
+        const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        return dt.toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC"
+        });
+      }
+
+      function pct(part, total) {
+        return total > 0 ? (part / total) * 100 : 0;
+      }
+
+      function computeMetrics(records) {
+        let totalSales = 0;
+        let totalUnits = 0;
+        const distinctOrders = new Set();
+        const distinctDates = new Set();
+
+        const itemMap = new Map();
+        const categoryMap = new Map();
+        const dayMap = new Map();
+        const hourMap = new Map();
+        const channelMap = new Map();
+
+        for (const rec of records) {
+          const orderId = rec.order_id;
+          const date = rec.date;
+          const dayRaw = rec.day;
+          const hour = Number(rec.hour);
+          const channel = rec.channel;
+          const item = rec.item;
+          const category = rec.category;
+          const qty = Number(rec.quantity);
+          const sales = Number(rec.sales_inr);
+
+          if (!orderId || Number.isNaN(sales) || Number.isNaN(qty)) {
+            continue;
+          }
+
+          totalSales += sales;
+          totalUnits += qty;
+          distinctOrders.add(orderId);
+          if (date) distinctDates.add(date);
+
+          if (!itemMap.has(item)) {
+            itemMap.set(item, { name: item, category, sales: 0, units: 0, orders: new Set() });
+          }
+          const itemEntry = itemMap.get(item);
+          itemEntry.sales += sales;
+          itemEntry.units += qty;
+          itemEntry.orders.add(orderId);
+
+          if (!categoryMap.has(category)) {
+            categoryMap.set(category, { name: category, sales: 0, units: 0, orders: new Set() });
+          }
+          const catEntry = categoryMap.get(category);
+          catEntry.sales += sales;
+          catEntry.units += qty;
+          catEntry.orders.add(orderId);
+
+          if (!dayMap.has(dayRaw)) {
+            dayMap.set(dayRaw, {
+              raw: dayRaw,
+              order: extractDayOrder(dayRaw),
+              label: stripDayPrefix(dayRaw),
+              fullName: expandDayName(stripDayPrefix(dayRaw)),
+              sales: 0,
+              orders: new Set(),
+              dates: new Set()
+            });
+          }
+          const dayEntry = dayMap.get(dayRaw);
+          dayEntry.sales += sales;
+          dayEntry.orders.add(orderId);
+          if (date) dayEntry.dates.add(date);
+
+          if (!Number.isNaN(hour)) {
+            if (!hourMap.has(hour)) {
+              hourMap.set(hour, { hour, label: formatHour(hour), sales: 0, orders: new Set() });
+            }
+            const hourEntry = hourMap.get(hour);
+            hourEntry.sales += sales;
+            hourEntry.orders.add(orderId);
+          }
+
+          if (!channelMap.has(channel)) {
+            channelMap.set(channel, { name: channel, sales: 0, units: 0, orders: new Set() });
+          }
+          const chEntry = channelMap.get(channel);
+          chEntry.sales += sales;
+          chEntry.units += qty;
+          chEntry.orders.add(orderId);
+        }
+
+        const sortedDates = Array.from(distinctDates).sort();
+        const orderCount = distinctOrders.size;
+        const aov = orderCount > 0 ? totalSales / orderCount : 0;
+        const dayCount = distinctDates.size;
+        const avgDailySales = dayCount > 0 ? totalSales / dayCount : 0;
+
+        const items = Array.from(itemMap.values()).sort((a, b) => b.sales - a.sales);
+        const categories = Array.from(categoryMap.values()).sort((a, b) => b.sales - a.sales);
+        const weekdays = Array.from(dayMap.values()).sort((a, b) => a.order - b.order);
+        const hours = Array.from(hourMap.values()).sort((a, b) => a.hour - b.hour);
+        const channels = Array.from(channelMap.values()).sort((a, b) => {
+          if (a.name.toLowerCase() === "dine-in") return -1;
+          if (b.name.toLowerCase() === "dine-in") return 1;
+          return b.sales - a.sales;
+        });
+
+        return {
+          rowCount: records.length,
+          totalSales,
+          totalUnits,
+          orderCount,
+          aov,
+          dayCount,
+          avgDailySales,
+          minDate: sortedDates[0] || "",
+          maxDate: sortedDates[sortedDates.length - 1] || "",
+          items,
+          categories,
+          weekdays,
+          hours,
+          channels
+        };
+      }
+
+      function destroyCharts() {
+        while (chartInstances.length > 0) {
+          chartInstances.pop().destroy();
+        }
+      }
+
+      function renderHeaderAndKpis(m) {
+        const periodText = m.minDate && m.maxDate
+          ? formatDateReadable(m.minDate) + " – " + formatDateReadable(m.maxDate) + " (" + intFmt.format(m.dayCount) + " days)"
+          : intFmt.format(m.dayCount) + " days";
+
+        document.getElementById("meta-period").textContent = periodText;
+        document.getElementById("meta-subtitle").textContent =
+          "Synthesized transaction dataset across " +
+          intFmt.format(m.rowCount) + " line items, " +
+          intFmt.format(m.orderCount) + " distinct orders, and " +
+          intFmt.format(m.items.length) + " menu items. All figures calculated in-browser from the CSV.";
+
+        document.getElementById("kpi-sales").textContent = inrWhole.format(m.totalSales);
+        document.getElementById("kpi-sales-sub").textContent =
+          "Avg " + inrWhole.format(m.avgDailySales) + " / day across " + intFmt.format(m.dayCount) + " days";
+
+        document.getElementById("kpi-orders").textContent = intFmt.format(m.orderCount);
+        const unitsPerOrder = m.orderCount > 0 ? m.totalUnits / m.orderCount : 0;
+        document.getElementById("kpi-orders-sub").textContent =
+          intFmt.format(m.totalUnits) + " units sold (" + dec2Fmt.format(unitsPerOrder) + " units / order)";
+
+        document.getElementById("kpi-aov").textContent = inrExact.format(m.aov);
+        const topChannel = m.channels.reduce((best, cur) => (cur.sales > best.sales ? cur : best), m.channels[0]);
+        document.getElementById("kpi-aov-sub").textContent =
+          topChannel
+            ? topChannel.name + " leads at " + decFmt.format(pct(topChannel.sales, m.totalSales)) + "% of sales"
+            : "Per distinct order";
+      }
+
+      function renderCharts(m) {
+        destroyCharts();
+
+        Chart.defaults.font.family =
+          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+        Chart.defaults.color = COLORS.muted;
+
+        // 1. Best-selling items (horizontal bar, sorted descending)
+        const itemsCtx = document.getElementById("itemsChart").getContext("2d");
+        chartInstances.push(new Chart(itemsCtx, {
+          type: "bar",
+          data: {
+            labels: m.items.map((d) => d.name),
+            datasets: [{
+              label: "Sales (INR)",
+              data: m.items.map((d) => d.sales),
+              backgroundColor: m.items.map((_, i) => COLORS.barRamp[Math.min(i, COLORS.barRamp.length - 1)]),
+              borderRadius: 6,
+              borderSkipped: false,
+              barPercentage: 0.72
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const entry = m.items[ctx.dataIndex];
+                    return [
+                      "Sales: " + inrWhole.format(entry.sales) + " (" + decFmt.format(pct(entry.sales, m.totalSales)) + "%)",
+                      "Units sold: " + intFmt.format(entry.units)
+                    ];
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                grid: { color: COLORS.grid },
+                ticks: {
+                  callback: (val) => formatInrCompact(Number(val))
+                }
+              },
+              y: {
+                grid: { display: false },
+                ticks: {
+                  color: COLORS.espresso,
+                  font: { size: 11, weight: "600" }
+                }
+              }
+            }
+          }
+        }));
+
+        // 2. Sales by weekday (vertical bar, Mon -> Sun)
+        const maxDaySales = Math.max(...m.weekdays.map((d) => d.sales));
+        const weekdayCtx = document.getElementById("weekdayChart").getContext("2d");
+        chartInstances.push(new Chart(weekdayCtx, {
+          type: "bar",
+          data: {
+            labels: m.weekdays.map((d) => d.label),
+            datasets: [{
+              label: "Sales (INR)",
+              data: m.weekdays.map((d) => d.sales),
+              backgroundColor: m.weekdays.map((d) =>
+                d.sales === maxDaySales ? COLORS.espresso : COLORS.accent
+              ),
+              borderRadius: 6,
+              borderSkipped: false,
+              barPercentage: 0.68
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: (items) => {
+                    const entry = m.weekdays[items[0].dataIndex];
+                    return entry.fullName;
+                  },
+                  label: (ctx) => {
+                    const entry = m.weekdays[ctx.dataIndex];
+                    return [
+                      "Sales: " + inrWhole.format(entry.sales) + " (" + decFmt.format(pct(entry.sales, m.totalSales)) + "%)",
+                      "Distinct orders: " + intFmt.format(entry.orders.size)
+                    ];
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: COLORS.grid },
+                ticks: {
+                  callback: (val) => formatInrCompact(Number(val))
+                }
+              },
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: COLORS.espresso,
+                  font: { weight: "600" }
+                }
+              }
+            }
+          }
+        }));
+
+        // 3. Sales by hour (line chart)
+        const hourlyCtx = document.getElementById("hourlyChart").getContext("2d");
+        chartInstances.push(new Chart(hourlyCtx, {
+          type: "line",
+          data: {
+            labels: m.hours.map((h) => h.label),
+            datasets: [{
+              label: "Sales (INR)",
+              data: m.hours.map((h) => h.sales),
+              borderColor: COLORS.accent,
+              backgroundColor: COLORS.accentSoft,
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.32,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              pointBackgroundColor: "#fff",
+              pointBorderColor: COLORS.accent,
+              pointBorderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const entry = m.hours[ctx.dataIndex];
+                    return [
+                      "Sales: " + inrWhole.format(entry.sales) + " (" + decFmt.format(pct(entry.sales, m.totalSales)) + "%)",
+                      "Distinct orders: " + intFmt.format(entry.orders.size)
+                    ];
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: COLORS.grid },
+                ticks: {
+                  callback: (val) => formatInrCompact(Number(val))
+                }
+              },
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: COLORS.espresso,
+                  maxRotation: 45,
+                  minRotation: 0,
+                  font: { size: 11 }
+                }
+              }
+            }
+          }
+        }));
+
+        // 4. Dine-in vs Delivery (doughnut)
+        const channelPalette = m.channels.map((ch, idx) => {
+          const lower = ch.name.toLowerCase();
+          if (lower.includes("dine")) return COLORS.accent;
+          if (lower.includes("delivery")) return COLORS.secondary;
+          return idx % 2 === 0 ? COLORS.espresso : "#8c471b";
+        });
+
+        const channelCtx = document.getElementById("channelChart").getContext("2d");
+        chartInstances.push(new Chart(channelCtx, {
+          type: "doughnut",
+          data: {
+            labels: m.channels.map((c) => c.name),
+            datasets: [{
+              data: m.channels.map((c) => c.sales),
+              backgroundColor: channelPalette,
+              borderColor: "#ffffff",
+              borderWidth: 3,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "62%",
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const entry = m.channels[ctx.dataIndex];
+                    const share = pct(entry.sales, m.totalSales);
+                    return [
+                      entry.name + ": " + inrWhole.format(entry.sales) + " (" + decFmt.format(share) + "%)",
+                      "Distinct orders: " + intFmt.format(entry.orders.size)
+                    ];
+                  }
+                }
+              }
+            }
+          }
+        }));
+
+        const legendEl = document.getElementById("channel-legend");
+        legendEl.innerHTML = m.channels.map((ch, idx) => {
+          const share = pct(ch.sales, m.totalSales);
+          const chAov = ch.orders.size > 0 ? ch.sales / ch.orders.size : 0;
+          return (
+            "<div class=\"channel-row\">" +
+              "<div class=\"channel-name-wrap\">" +
+                "<span class=\"swatch\" style=\"background:" + channelPalette[idx] + "\"></span>" +
+                "<span>" + escapeHtml(ch.name) + "</span>" +
+              "</div>" +
+              "<div class=\"channel-metrics\">" +
+                "<strong>" + inrWhole.format(ch.sales) + " (" + decFmt.format(share) + "%)</strong>" +
+                "<span>" + intFmt.format(ch.orders.size) + " orders · AOV " + inrExact.format(chAov) + "</span>" +
+              "</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      function renderFindings(m) {
+        const grid = document.getElementById("findings-grid");
+        const cards = [];
+
+        // Finding 1: Top revenue items & category concentration
+        if (m.items.length >= 2 && m.categories.length >= 1) {
+          const top1 = m.items[0];
+          const top2 = m.items[1];
+          const combinedSales = top1.sales + top2.sales;
+          const combinedShare = pct(combinedSales, m.totalSales);
+          const topCat = m.categories[0];
+          const topCatShare = pct(topCat.sales, m.totalSales);
+          cards.push({
+            label: "Finding 1 · Menu Mix",
+            title: top1.name + " & " + top2.name + " anchor revenue",
+            text:
+              top1.name + " (" + inrWhole.format(top1.sales) + ", " + intFmt.format(top1.units) + " units) and " +
+              top2.name + " (" + inrWhole.format(top2.sales) + ", " + intFmt.format(top2.units) + " units) generate " +
+              decFmt.format(combinedShare) + "% of total sales. Overall, " +
+              topCat.name + " leads all categories at " + decFmt.format(topCatShare) + "%.",
+            action:
+              "Check stock availability on these hero items first and pair them with slower-moving add-ons in combo bundles to lift basket size above " +
+              inrExact.format(m.aov) + "."
+          });
+        }
+
+        // Finding 2: Weekday rhythm & peak hour window
+        if (m.weekdays.length >= 2 && m.hours.length >= 3) {
+          const sortedDays = [...m.weekdays].sort((a, b) => b.sales - a.sales);
+          const bestDay = sortedDays[0];
+          const slowestDay = sortedDays[sortedDays.length - 1];
+          const dayGapPct = slowestDay.sales > 0
+            ? ((bestDay.sales - slowestDay.sales) / slowestDay.sales) * 100
+            : 0;
+
+          // Find highest-revenue contiguous 3-hour window
+          let bestWindow = { startIdx: 0, sales: -1 };
+          for (let i = 0; i <= m.hours.length - 3; i++) {
+            const winSales = m.hours[i].sales + m.hours[i + 1].sales + m.hours[i + 2].sales;
+            if (winSales > bestWindow.sales) {
+              bestWindow = { startIdx: i, sales: winSales };
+            }
+          }
+          const winStart = m.hours[bestWindow.startIdx];
+          const winEnd = m.hours[bestWindow.startIdx + 2];
+          const winLabel = formatHourWindow(winStart.hour, winEnd.hour);
+          const winShare = pct(bestWindow.sales, m.totalSales);
+
+          const bestHour = [...m.hours].sort((a, b) => b.sales - a.sales)[0];
+
+          cards.push({
+            label: "Finding 2 · Timing & Demand",
+            title: bestDay.fullName + " peaks; demand clusters in the " + winLabel + " rush",
+            text:
+              bestDay.fullName + " brings in " + inrWhole.format(bestDay.sales) +
+              " (" + intFmt.format(bestDay.orders.size) + " orders), outpacing " +
+              slowestDay.fullName + " (" + inrWhole.format(slowestDay.sales) + ") by " +
+              decFmt.format(dayGapPct) + "%. The busiest window (" + winLabel + ") drives " +
+              decFmt.format(winShare) + "% of sales, peaking at " + bestHour.label + " (" + inrWhole.format(bestHour.sales) + ").",
+            action:
+              "Align prep batches and counter staffing ahead of the " + winLabel +
+              " peak, especially on " + bestDay.fullName + ", and test an off-peak bundle on " + slowestDay.fullName + "."
+          });
+        }
+
+        // Finding 3: Channel split & profitability check
+        if (m.channels.length >= 2) {
+          const deliveryIdx = m.channels.findIndex((c) => /delivery/i.test(c.name));
+          const delIdx = deliveryIdx >= 0 ? deliveryIdx : 1;
+          const otherIdx = delIdx === 0 ? 1 : 0;
+          const del = m.channels[delIdx];
+          const other = m.channels[otherIdx];
+          const delShare = pct(del.sales, m.totalSales);
+          const otherShare = pct(other.sales, m.totalSales);
+          const delAov = del.orders.size > 0 ? del.sales / del.orders.size : 0;
+          const otherAov = other.orders.size > 0 ? other.sales / other.orders.size : 0;
+          const aovDiff = Math.abs(delAov - otherAov);
+
+          cards.push({
+            label: "Finding 3 · Channel Mix",
+            title: del.name + " is " + decFmt.format(delShare) + "% of sales; order values are about equal across channels",
+            text:
+              del.name + " accounts for " + decFmt.format(delShare) + "% of sales (" + inrWhole.format(del.sales) + ", " +
+              intFmt.format(del.orders.size) + " orders, AOV " + inrExact.format(delAov) + ") compared with " +
+              other.name + " at " + decFmt.format(otherShare) + "% (" + inrWhole.format(other.sales) + ", " +
+              intFmt.format(other.orders.size) + " orders, AOV " + inrExact.format(otherAov) + ") — a difference of " +
+              inrExact.format(aovDiff) + " per order.",
+            action: "Check delivery profit after commissions and packaging."
+          });
+        }
+
+        grid.innerHTML = cards.map((card) => (
+          "<article class=\"finding-card\">" +
+            "<span class=\"finding-num\">" + escapeHtml(card.label) + "</span>" +
+            "<h3 class=\"finding-title\">" + escapeHtml(card.title) + "</h3>" +
+            "<p class=\"finding-text\">" + escapeHtml(card.text) + "</p>" +
+            "<p class=\"finding-action\"><strong>Recommended action:</strong> " + escapeHtml(card.action) + "</p>" +
+          "</article>"
+        )).join("");
+      }
+
+      async function init() {
+        if (window.location.protocol === "file:") {
+          showError(
+            "Local file access blocked by browser",
+            "This dashboard fetches <code>" + escapeHtml(CSV_PATH) + "</code> at runtime, which browsers block over <code>file://</code>. " +
+            "Serve this folder over HTTP — for example run <code>python -m http.server</code> in this directory and open " +
+            "<code>http://localhost:8000</code> — or host it directly on GitHub Pages."
+          );
+          return;
+        }
+
+        try {
+          const response = await fetch(CSV_PATH, { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status + " " + response.statusText);
+          }
+
+          const csvText = await response.text();
+          const records = parseCsv(csvText);
+          const metrics = computeMetrics(records);
+
+          renderHeaderAndKpis(metrics);
+          renderCharts(metrics);
+          renderFindings(metrics);
+        } catch (err) {
+          showError(
+            "Could not load sales CSV",
+            "Failed to fetch or parse <code>" + escapeHtml(CSV_PATH) + "</code> (" + escapeHtml(err.message) + "). " +
+            "Verify that <code>bakery_sample_sales_made_up.csv</code> sits in the same folder as <code>index.html</code> and is served over HTTP/HTTPS."
+          );
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
